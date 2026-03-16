@@ -1,0 +1,1693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jibran Attendance & Tests - Student Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                        },
+                        secondary: {
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                        }
+                    },
+                    fontFamily: {
+                        urdu: ['Jameel Noori Nastaleeq', 'Noto Nastaliq Urdu', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Import Urdu font */
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap');
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        .dark ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #666; }
+        
+        /* Animations */
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .slide-up { animation: slideUp 0.4s ease-out; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse-btn { animation: pulseBtn 2s infinite; }
+        @keyframes pulseBtn {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        .toast-enter { animation: toastEnter 0.3s ease-out; }
+        @keyframes toastEnter {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .toast-exit { animation: toastExit 0.3s ease-in forwards; }
+        @keyframes toastExit {
+            to { opacity: 0; transform: translateX(100%); }
+        }
+        
+        .modal-enter { animation: modalEnter 0.25s ease-out; }
+        @keyframes modalEnter {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        /* Card hover */
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        
+        /* Gradient backgrounds */
+        .gradient-green { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+        .gradient-red { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+        .gradient-blue { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); }
+        .gradient-purple { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+        .gradient-orange { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); }
+        
+        /* Banner carousel */
+        .banner-scroll { scroll-snap-type: x mandatory; }
+        .banner-scroll > * { scroll-snap-align: start; }
+        
+        /* Hide scrollbar */
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        
+        /* Urdu text styling */
+        .urdu-text {
+            font-family: 'Noto Nastaliq Urdu', serif;
+            direction: rtl;
+            line-height: 2;
+        }
+        
+        /* Radio button styling */
+        .radio-option input:checked + label {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+        }
+        .dark .radio-option input:checked + label {
+            background-color: rgba(34, 197, 94, 0.2);
+        }
+        
+        /* Aspect ratio for banner */
+        .aspect-video-custom {
+            aspect-ratio: 16/9;
+        }
+        
+        /* Safe area for mobile */
+        .pb-safe { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-300">
+    
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-20 right-4 z-[100] space-y-2 max-w-sm"></div>
+    
+    <!-- ==================== LOADING SCREEN ==================== -->
+    <div id="loadingSection" class="min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-teal-700 flex items-center justify-center">
+        <div class="text-center text-white">
+            <div class="w-20 h-20 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-graduation-cap text-4xl"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-2">Jibran Attendance</h2>
+            <p class="text-sm opacity-75 mb-4">Loading your session...</p>
+            <i class="fas fa-spinner fa-spin text-2xl"></i>
+        </div>
+    </div>
+    
+    <!-- ==================== AUTH SECTION (Login/Signup) ==================== -->
+    <div id="authSection" class="hidden min-h-screen bg-gradient-to-br from-green-500 via-emerald-600 to-teal-700 flex flex-col">
+        
+        <!-- Top Developer Banner -->
+        <div class="w-full">
+            <div class="aspect-video-custom max-h-48 sm:max-h-64 overflow-hidden">
+                <img 
+                    id="devBannerAuth" 
+                    src="https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=1200&h=675&fit=crop" 
+                    alt="Developer Banner" 
+                    class="w-full h-full object-cover"
+                    onerror="this.src='https://via.placeholder.com/1200x675/22c55e/ffffff?text=Jibran+Attendance+System'"
+                >
+            </div>
+        </div>
+        
+        <!-- Auth Card -->
+        <div class="flex-1 flex items-center justify-center p-4 -mt-8">
+            <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+                
+                <!-- Tabs -->
+                <div class="flex border-b border-gray-200 dark:border-gray-700">
+                    <button id="loginTab" class="auth-tab flex-1 py-4 text-center font-semibold text-green-600 dark:text-green-400 border-b-2 border-green-500 transition-all">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <button id="signupTab" class="auth-tab flex-1 py-4 text-center font-semibold text-gray-500 dark:text-gray-400 border-b-2 border-transparent hover:text-green-500 transition-all">
+                        <i class="fas fa-user-plus mr-2"></i>Sign Up
+                    </button>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="loginForm" class="p-6 space-y-4">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl mx-auto flex items-center justify-center mb-3 shadow-lg">
+                            <i class="fas fa-graduation-cap text-2xl text-white"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Welcome Back!</h2>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Login to access your dashboard</p>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <i class="fas fa-envelope mr-2 text-green-500"></i>Email
+                        </label>
+                        <input type="email" id="loginEmail" required autocomplete="email"
+                            class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
+                            placeholder="your@email.com">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            <i class="fas fa-lock mr-2 text-green-500"></i>Password
+                        </label>
+                        <div class="relative">
+                            <input type="password" id="loginPassword" required autocomplete="current-password"
+                                class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all pr-12"
+                                placeholder="••••••••">
+                            <button type="button" class="toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 p-1">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="loginError" class="hidden bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-3 rounded-xl text-sm flex items-start">
+                        <i class="fas fa-exclamation-circle mr-2 mt-0.5"></i>
+                        <span id="loginErrorText"></span>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3.5 rounded-xl font-semibold hover:from-green-600 hover:to-emerald-700 transition-all flex items-center justify-center shadow-lg">
+                        <span>Login</span>
+                        <i class="fas fa-spinner fa-spin ml-2 hidden" id="loginSpinner"></i>
+                    </button>
+                </form>
+                
+                <!-- Signup Form -->
+                <form id="signupForm" class="hidden p-6 space-y-4">
+                    <div class="text-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-white">Create Account</h2>
+                        <p class="text-sm text-gray-500 dark:text-gray-400">Join the attendance system</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Name</label>
+                            <input type="text" id="signupName" required
+                                class="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
+                                placeholder="Full Name">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Roll No</label>
+                            <input type="text" id="signupRollNo" required
+                                class="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
+                                placeholder="Roll Number">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Class</label>
+                        <select id="signupClass" required
+                            class="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm">
+                            <option value="">Select Class</option>
+                            <option value="9">Class 9</option>
+                            <option value="10">Class 10</option>
+                            <option value="11">Class 11</option>
+                            <option value="12">Class 12</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+                        <input type="email" id="signupEmail" required autocomplete="email"
+                            class="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm"
+                            placeholder="your@email.com">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password</label>
+                        <div class="relative">
+                            <input type="password" id="signupPassword" required minlength="6"
+                                class="w-full px-3 py-2.5 rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none text-sm pr-10"
+                                placeholder="Min 6 characters">
+                            <button type="button" class="toggle-password absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 p-1">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="signupError" class="hidden bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 p-3 rounded-xl text-sm flex items-start">
+                        <i class="fas fa-exclamation-circle mr-2 mt-0.5"></i>
+                        <span id="signupErrorText"></span>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-xl font-semibold hover:from-green-600 hover:to-emerald-700 transition-all flex items-center justify-center shadow-lg">
+                        <span>Create Account</span>
+                        <i class="fas fa-spinner fa-spin ml-2 hidden" id="signupSpinner"></i>
+                    </button>
+                </form>
+                
+                <p class="text-center text-gray-400 text-xs pb-4">
+                    <i class="fas fa-shield-alt mr-1"></i>Secure Student Portal
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- ==================== BLOCKED USER SECTION ==================== -->
+    <div id="blockedSection" class="hidden min-h-screen bg-red-50 dark:bg-gray-900 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-2xl p-8 max-w-md text-center fade-in">
+            <div class="w-20 h-20 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i class="fas fa-user-slash text-4xl text-red-500"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 dark:text-white mb-3">Account Blocked</h2>
+            <p class="text-gray-500 dark:text-gray-400 mb-6">Your account has been blocked by the administrator. Please contact support for assistance.</p>
+            <button id="blockedLogoutBtn" class="bg-red-500 text-white px-6 py-3 rounded-xl font-medium hover:bg-red-600 transition-all">
+                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+            </button>
+        </div>
+    </div>
+    
+    <!-- ==================== MAIN DASHBOARD SECTION ==================== -->
+    <div id="dashboardSection" class="hidden min-h-screen pb-20 lg:pb-8">
+        
+        <!-- Top Header -->
+        <header class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-md z-40 h-14 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between h-full px-4 max-w-4xl mx-auto">
+                <button id="backBtn" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all">
+                    <i class="fas fa-arrow-left text-gray-600 dark:text-gray-300"></i>
+                </button>
+                
+                <h1 class="text-base font-bold text-gray-800 dark:text-white flex items-center">
+                    <i class="fas fa-graduation-cap text-green-500 mr-2"></i>
+                    <span class="hidden sm:inline">Jibran Attendance</span>
+                    <span class="sm:hidden">Attendance</span>
+                </h1>
+                
+                <div class="flex items-center space-x-1">
+                    <button id="themeToggle" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl transition-all">
+                        <i id="themeIcon" class="fas fa-moon text-gray-600 dark:text-gray-300"></i>
+                    </button>
+                    <button id="logoutBtn" class="p-2 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-xl transition-all">
+                        <i class="fas fa-sign-out-alt text-red-500"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Main Content -->
+        <main class="pt-14 max-w-4xl mx-auto">
+            
+            <!-- Top Developer Banner -->
+            <div class="w-full">
+                <div class="aspect-video-custom max-h-48 sm:max-h-56 overflow-hidden">
+                    <img 
+                        id="devBannerDashboard" 
+                        src="https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=1200&h=675&fit=crop" 
+                        alt="Developer Banner" 
+                        class="w-full h-full object-cover"
+                        onerror="this.src='https://via.placeholder.com/1200x675/22c55e/ffffff?text=Jibran+Attendance+System'"
+                    >
+                </div>
+            </div>
+            
+            <!-- Welcome Message -->
+            <div class="px-4 py-4 bg-gradient-to-r from-green-500 to-emerald-600 text-white">
+                <p class="text-lg font-bold">السلام علیکم</p>
+                <p class="text-sm opacity-90">
+                    Welcome, <span id="userName" class="font-semibold">Student</span> 
+                    (<span id="userRollNo">Roll No</span>)
+                </p>
+            </div>
+            
+            <!-- Section Content Container -->
+            <div class="px-4 py-4">
+                
+                <!-- ===== HOME SECTION ===== -->
+                <section id="homeSection" class="section-content fade-in">
+                    
+                    <!-- Promotion Banners -->
+                    <div class="mb-6">
+                        <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-3 flex items-center">
+                            <i class="fas fa-bullhorn text-purple-500 mr-2"></i>Announcements
+                        </h3>
+                        <div id="bannersContainer" class="flex gap-4 overflow-x-auto banner-scroll hide-scrollbar pb-2">
+                            <div class="flex-shrink-0 w-72 h-40 bg-gray-200 dark:bg-gray-700 rounded-2xl animate-pulse flex items-center justify-center">
+                                <i class="fas fa-spinner fa-spin text-2xl text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Today's Attendance Section -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center">
+                            <i class="fas fa-calendar-check text-green-500 mr-2"></i>Today's Attendance
+                            <span id="todayDateBadge" class="ml-auto text-xs bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-3 py-1 rounded-full"></span>
+                        </h3>
+                        
+                        <!-- Current Status -->
+                        <div id="attendanceStatus" class="text-center py-4 mb-4">
+                            <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-3">
+                                <i class="fas fa-question text-2xl text-gray-400"></i>
+                            </div>
+                            <p class="text-gray-500 dark:text-gray-400">Not marked yet</p>
+                        </div>
+                        
+                        <!-- Attendance Buttons -->
+                        <div id="attendanceButtons" class="grid grid-cols-2 gap-4">
+                            <button id="markPresentBtn" class="gradient-green text-white py-4 rounded-2xl font-bold text-lg hover:opacity-90 transition-all flex items-center justify-center shadow-lg pulse-btn">
+                                <i class="fas fa-check-circle mr-2 text-xl"></i>Present
+                            </button>
+                            <button id="markAbsentBtn" class="gradient-red text-white py-4 rounded-2xl font-bold text-lg hover:opacity-90 transition-all flex items-center justify-center shadow-lg">
+                                <i class="fas fa-times-circle mr-2 text-xl"></i>Absent
+                            </button>
+                        </div>
+                        
+                        <!-- After marking message -->
+                        <div id="attendanceMarkedMsg" class="hidden text-center py-4">
+                            <p class="text-sm text-gray-500 dark:text-gray-400">
+                                <i class="fas fa-info-circle mr-1"></i>Attendance already marked for today
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4 flex items-center card-hover" onclick="switchSection('history')">
+                            <div class="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 rounded-xl flex items-center justify-center mr-3">
+                                <i class="fas fa-history text-blue-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Past Records</p>
+                                <p id="totalAttendanceDays" class="text-lg font-bold text-gray-800 dark:text-white">0 days</p>
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4 flex items-center card-hover" onclick="switchSection('tests')">
+                            <div class="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-xl flex items-center justify-center mr-3">
+                                <i class="fas fa-poll text-orange-500 text-xl"></i>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500 dark:text-gray-400">Active Tests</p>
+                                <p id="activePollsCount" class="text-lg font-bold text-gray-800 dark:text-white">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ===== TESTS/POLLS SECTION ===== -->
+                <section id="testsSection" class="section-content hidden fade-in">
+                    
+                    <!-- Urdu Message -->
+                    <div class="bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-2xl p-6 mb-6 text-center">
+                        <p class="urdu-text text-2xl font-bold mb-2">بِسْمِ اللہِ الرَّحْمٰنِ الرَّحِیْم</p>
+                        <p class="urdu-text text-lg opacity-90">نوٹ: اپنی امانداری پر حل کریں۔ اللہ دیکھ رہا ہے۔</p>
+                    </div>
+                    
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center">
+                        <i class="fas fa-clipboard-list text-orange-500 mr-2"></i>Online Tests / Polls
+                    </h3>
+                    
+                    <div id="pollsContainer" class="space-y-4">
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 text-center">
+                            <i class="fas fa-spinner fa-spin text-3xl text-gray-400 mb-3"></i>
+                            <p class="text-gray-500 dark:text-gray-400">Loading tests...</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ===== RESULTS SECTION ===== -->
+                <section id="resultsSection" class="section-content hidden fade-in">
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center">
+                        <i class="fas fa-chart-bar text-purple-500 mr-2"></i>My Results
+                    </h3>
+                    
+                    <div id="resultsContainer" class="space-y-4">
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 text-center">
+                            <i class="fas fa-spinner fa-spin text-3xl text-gray-400 mb-3"></i>
+                            <p class="text-gray-500 dark:text-gray-400">Loading results...</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ===== HISTORY SECTION ===== -->
+                <section id="historySection" class="section-content hidden fade-in">
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center">
+                        <i class="fas fa-calendar-alt text-blue-500 mr-2"></i>Past Attendance
+                    </h3>
+                    
+                    <!-- Filters -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 mb-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-medium text-gray-800 dark:text-white text-sm">
+                                <i class="fas fa-filter text-blue-500 mr-2"></i>Filters
+                            </h4>
+                            <button onclick="resetHistoryFilters()" class="text-xs text-blue-500 hover:text-blue-600 font-medium">
+                                <i class="fas fa-redo mr-1"></i>Reset All
+                            </button>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Status Filter -->
+                            <div>
+                                <label class="text-xs text-gray-500 dark:text-gray-400 mb-1 block font-medium">Status</label>
+                                <select id="filterStatus" onchange="applyHistoryFilters()" class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="all">All Status</option>
+                                    <option value="present">Present Only</option>
+                                    <option value="absent">Absent Only</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Period Filter -->
+                            <div>
+                                <label class="text-xs text-gray-500 dark:text-gray-400 mb-1 block font-medium">Period</label>
+                                <select id="filterPeriod" onchange="applyHistoryFilters()" class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="all">All Time</option>
+                                    <option value="today">Today</option>
+                                    <option value="week">This Week</option>
+                                    <option value="month">This Month</option>
+                                    <option value="last7">Last 7 Days</option>
+                                    <option value="last30">Last 30 Days</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Month Filter -->
+                            <div>
+                                <label class="text-xs text-gray-500 dark:text-gray-400 mb-1 block font-medium">Month</label>
+                                <select id="filterMonth" onchange="applyHistoryFilters()" class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="all">All Months</option>
+                                </select>
+                            </div>
+                            
+                            <!-- Sort Filter -->
+                            <div>
+                                <label class="text-xs text-gray-500 dark:text-gray-400 mb-1 block font-medium">Sort By</label>
+                                <select id="filterSort" onchange="applyHistoryFilters()" class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-green-500">
+                                    <option value="newest">Newest First</option>
+                                    <option value="oldest">Oldest First</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Date Search -->
+                        <div class="mt-3">
+                            <label class="text-xs text-gray-500 dark:text-gray-400 mb-1 block font-medium">
+                                <i class="fas fa-search mr-1"></i>Search by Date
+                            </label>
+                            <input type="date" id="filterDate" onchange="applyHistoryFilters()" 
+                                class="w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-green-500">
+                        </div>
+                    </div>
+                    
+                    <!-- Stats Summary -->
+                    <div id="historyStats" class="grid grid-cols-3 gap-3 mb-4">
+                        <div class="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 text-center">
+                            <p id="statTotal" class="text-lg font-bold text-blue-600 dark:text-blue-400">0</p>
+                            <p class="text-xs text-blue-500">Total Days</p>
+                        </div>
+                        <div class="bg-green-50 dark:bg-green-900/20 rounded-xl p-3 text-center">
+                            <p id="statPresent" class="text-lg font-bold text-green-600 dark:text-green-400">0</p>
+                            <p class="text-xs text-green-500">Present</p>
+                        </div>
+                        <div class="bg-red-50 dark:bg-red-900/20 rounded-xl p-3 text-center">
+                            <p id="statAbsent" class="text-lg font-bold text-red-600 dark:text-red-400">0</p>
+                            <p class="text-xs text-red-500">Absent</p>
+                        </div>
+                    </div>
+                    
+                    <div id="historyContainer" class="space-y-3">
+                        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 text-center">
+                            <i class="fas fa-spinner fa-spin text-3xl text-gray-400 mb-3"></i>
+                            <p class="text-gray-500 dark:text-gray-400">Loading history...</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- ===== SETTINGS SECTION ===== -->
+                <section id="settingsSection" class="section-content hidden fade-in">
+                    <h3 class="text-lg font-bold text-gray-800 dark:text-white mb-4 flex items-center">
+                        <i class="fas fa-cog text-gray-500 mr-2"></i>Settings
+                    </h3>
+                    
+                    <!-- Profile Card -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-4">
+                        <div class="flex items-center mb-6">
+                            <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold mr-4">
+                                <span id="userInitial">S</span>
+                            </div>
+                            <div>
+                                <p id="settingsName" class="font-bold text-gray-800 dark:text-white text-lg">Student Name</p>
+                                <p id="settingsRollClass" class="text-sm text-gray-500 dark:text-gray-400">Roll: - | Class: -</p>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between py-2 border-b border-gray-100 dark:border-gray-700">
+                                <span class="text-gray-500 dark:text-gray-400 text-sm">Email</span>
+                                <span id="settingsEmail" class="text-gray-800 dark:text-white text-sm">-</span>
+                            </div>
+                            <div class="flex items-center justify-between py-2">
+                                <span class="text-gray-500 dark:text-gray-400 text-sm">Role</span>
+                                <span class="px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-full text-xs font-medium">Student</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Appearance -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-4">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <i class="fas fa-palette text-purple-500 mr-3"></i>
+                                <div>
+                                    <p class="font-medium text-gray-800 dark:text-white">Dark Mode</p>
+                                    <p class="text-xs text-gray-500 dark:text-gray-400">Toggle theme</p>
+                                </div>
+                            </div>
+                            <button id="settingsThemeToggle" class="relative w-14 h-8 bg-gray-200 dark:bg-green-600 rounded-full transition-colors">
+                                <span class="absolute left-1 top-1 w-6 h-6 bg-white rounded-full shadow transition-transform dark:translate-x-6"></span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- About -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-4">
+                        <h4 class="font-semibold text-gray-800 dark:text-white mb-2 flex items-center">
+                            <i class="fas fa-info-circle text-blue-500 mr-2"></i>About
+                        </h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            Online Attendance & Test Management System. Mark your daily attendance and participate in online tests easily.
+                        </p>
+                    </div>
+                    
+                    <!-- Terms -->
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6 mb-4">
+                        <h4 class="font-semibold text-gray-800 dark:text-white mb-2 flex items-center">
+                            <i class="fas fa-file-contract text-orange-500 mr-2"></i>Terms & Policies
+                        </h4>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">
+                            By using this app, you agree to mark attendance honestly. Falsifying attendance records may result in disciplinary action.
+                        </p>
+                    </div>
+                    
+                    <!-- Developer Credit -->
+                    <div class="bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl p-6 text-center text-white">
+                        <i class="fas fa-code text-3xl mb-2"></i>
+                        <p class="font-bold text-lg">Developed by Jibran</p>
+                        <p class="text-sm opacity-90">Built with ❤️ for students</p>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+        
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 z-40 pb-safe">
+            <div class="flex items-center justify-around py-2 max-w-lg mx-auto">
+                <button data-section="home" class="nav-btn flex flex-col items-center py-2 px-4 rounded-xl text-green-500 bg-green-50 dark:bg-green-900/30 transition-all">
+                    <i class="fas fa-home text-xl"></i>
+                    <span class="text-[10px] mt-1 font-medium">Home</span>
+                </button>
+                <button data-section="tests" class="nav-btn flex flex-col items-center py-2 px-4 rounded-xl text-gray-500 dark:text-gray-400 transition-all">
+                    <i class="fas fa-poll text-xl"></i>
+                    <span class="text-[10px] mt-1 font-medium">Tests</span>
+                </button>
+                <button data-section="results" class="nav-btn flex flex-col items-center py-2 px-4 rounded-xl text-gray-500 dark:text-gray-400 transition-all">
+                    <i class="fas fa-chart-bar text-xl"></i>
+                    <span class="text-[10px] mt-1 font-medium">Results</span>
+                </button>
+                <button data-section="history" class="nav-btn flex flex-col items-center py-2 px-4 rounded-xl text-gray-500 dark:text-gray-400 transition-all">
+                    <i class="fas fa-history text-xl"></i>
+                    <span class="text-[10px] mt-1 font-medium">History</span>
+                </button>
+                <button data-section="settings" class="nav-btn flex flex-col items-center py-2 px-4 rounded-xl text-gray-500 dark:text-gray-400 transition-all">
+                    <i class="fas fa-cog text-xl"></i>
+                    <span class="text-[10px] mt-1 font-medium">Settings</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+    
+    <!-- ==================== MODALS ==================== -->
+    
+    <!-- Success Modal -->
+    <div id="successModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 max-w-sm w-full text-center modal-enter">
+            <div class="w-20 h-20 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-4xl text-green-500"></i>
+            </div>
+            <h3 id="successModalTitle" class="text-xl font-bold text-gray-800 dark:text-white mb-2">Success!</h3>
+            <p id="successModalMsg" class="text-gray-500 dark:text-gray-400 mb-6">Operation completed successfully.</p>
+            <button onclick="closeModal('successModal')" class="w-full bg-green-500 text-white py-3 rounded-xl font-medium hover:bg-green-600 transition-all">
+                Continue
+            </button>
+        </div>
+    </div>
+    
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-6 max-w-sm w-full modal-enter">
+            <div class="text-center">
+                <div id="confirmIcon" class="w-16 h-16 bg-yellow-100 dark:bg-yellow-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-question text-3xl text-yellow-500"></i>
+                </div>
+                <h3 id="confirmTitle" class="text-lg font-bold text-gray-800 dark:text-white mb-2">Confirm Action</h3>
+                <p id="confirmMsg" class="text-gray-500 dark:text-gray-400 mb-6">Are you sure?</p>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="closeModal('confirmModal')" class="flex-1 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 py-3 rounded-xl font-medium hover:bg-gray-300 dark:hover:bg-gray-600 transition-all">
+                    Cancel
+                </button>
+                <button id="confirmBtn" class="flex-1 bg-green-500 text-white py-3 rounded-xl font-medium hover:bg-green-600 transition-all">
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE & JAVASCRIPT ==================== -->
+    <script type="module">
+        // Firebase Imports
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged,
+            setPersistence,
+            browserLocalPersistence
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        import { 
+            getDatabase, 
+            ref, 
+            set, 
+            get, 
+            push, 
+            update, 
+            onValue,
+            query,
+            orderByChild
+        } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+        // ==================== FIREBASE CONFIG ====================
+        const firebaseConfig = {
+            apiKey: "AIzaSyDC7buQxWyvPX5j5FZVK91KIzSRyqUSwb8",
+            authDomain: "grokattend.firebaseapp.com",
+            databaseURL: "https://grokattend-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "grokattend",
+            storageBucket: "grokattend.firebasestorage.app",
+            messagingSenderId: "305862447140",
+            appId: "1:305862447140:web:44cc142aa5893f265008b1"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // Set persistence to LOCAL so user stays logged in
+        setPersistence(auth, browserLocalPersistence).catch((err) => {
+            console.error('Persistence error:', err);
+        });
+
+        // ==================== STATE ====================
+        let currentUser = null;
+        let userData = null;
+        let currentSection = 'home';
+        let sectionHistory = ['home'];
+        let bannersData = {};
+        let pollsData = {};
+        let pollSubmissionsData = {};
+        let pollResultsData = {};
+        let attendanceData = {};
+        let todayAttendance = null;
+
+        // ==================== DOM ELEMENTS ====================
+        const loadingSection = document.getElementById('loadingSection');
+        const authSection = document.getElementById('authSection');
+        const blockedSection = document.getElementById('blockedSection');
+        const dashboardSection = document.getElementById('dashboardSection');
+        const toastContainer = document.getElementById('toastContainer');
+
+        // ==================== UTILITY FUNCTIONS ====================
+        
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast-enter flex items-center p-4 rounded-xl shadow-lg ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                type === 'warning' ? 'bg-yellow-500' : 'bg-blue-500'
+            } text-white max-w-sm`;
+            toast.innerHTML = `
+                <i class="fas ${
+                    type === 'success' ? 'fa-check-circle' : 
+                    type === 'error' ? 'fa-exclamation-circle' : 
+                    type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'
+                } mr-3"></i>
+                <span class="flex-1 text-sm">${message}</span>
+                <button class="ml-2 hover:opacity-75" onclick="this.parentElement.remove()"><i class="fas fa-times"></i></button>
+            `;
+            toastContainer.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Get today's date string (YYYY-MM-DD)
+        function getTodayDate() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // Format date for display
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', {
+                weekday: 'short',
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric'
+            });
+        }
+
+        // Format timestamp
+        function formatTime(timestamp) {
+            if (!timestamp) return '-';
+            return new Date(timestamp).toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Close modal
+        window.closeModal = (modalId) => {
+            document.getElementById(modalId).classList.add('hidden');
+        };
+
+        // Show success modal
+        function showSuccessModal(title, message) {
+            document.getElementById('successModalTitle').textContent = title;
+            document.getElementById('successModalMsg').textContent = message;
+            document.getElementById('successModal').classList.remove('hidden');
+        }
+
+        // ==================== THEME MANAGEMENT ====================
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').classList.replace('fa-moon', 'fa-sun');
+            }
+        }
+
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            const icon = document.getElementById('themeIcon');
+            icon.classList.toggle('fa-moon', !isDark);
+            icon.classList.toggle('fa-sun', isDark);
+        }
+
+        document.getElementById('themeToggle').onclick = toggleTheme;
+        document.getElementById('settingsThemeToggle').onclick = toggleTheme;
+        initTheme();
+
+        // ==================== NAVIGATION ====================
+        function switchSection(sectionName) {
+            document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
+            
+            const target = document.getElementById(`${sectionName}Section`);
+            if (target) {
+                target.classList.remove('hidden');
+                currentSection = sectionName;
+                
+                if (sectionHistory[sectionHistory.length - 1] !== sectionName) {
+                    sectionHistory.push(sectionName);
+                    if (sectionHistory.length > 10) sectionHistory.shift();
+                }
+                
+                updateNavActive(sectionName);
+            }
+        }
+        window.switchSection = switchSection;
+
+        function updateNavActive(sectionName) {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.section === sectionName;
+                btn.classList.toggle('text-green-500', isActive);
+                btn.classList.toggle('bg-green-50', isActive);
+                btn.classList.toggle('dark:bg-green-900/30', isActive);
+                btn.classList.toggle('text-gray-500', !isActive);
+                btn.classList.toggle('dark:text-gray-400', !isActive);
+            });
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.onclick = () => switchSection(btn.dataset.section);
+        });
+
+        document.getElementById('backBtn').onclick = () => {
+            if (sectionHistory.length > 1) {
+                sectionHistory.pop();
+                switchSection(sectionHistory[sectionHistory.length - 1]);
+            }
+        };
+
+        // ==================== AUTH TAB SWITCHING ====================
+        const loginTab = document.getElementById('loginTab');
+        const signupTab = document.getElementById('signupTab');
+        const loginForm = document.getElementById('loginForm');
+        const signupForm = document.getElementById('signupForm');
+
+        loginTab.onclick = () => {
+            loginTab.classList.add('text-green-600', 'dark:text-green-400', 'border-green-500');
+            loginTab.classList.remove('text-gray-500', 'dark:text-gray-400', 'border-transparent');
+            signupTab.classList.remove('text-green-600', 'dark:text-green-400', 'border-green-500');
+            signupTab.classList.add('text-gray-500', 'dark:text-gray-400', 'border-transparent');
+            loginForm.classList.remove('hidden');
+            signupForm.classList.add('hidden');
+        };
+
+        signupTab.onclick = () => {
+            signupTab.classList.add('text-green-600', 'dark:text-green-400', 'border-green-500');
+            signupTab.classList.remove('text-gray-500', 'dark:text-gray-400', 'border-transparent');
+            loginTab.classList.remove('text-green-600', 'dark:text-green-400', 'border-green-500');
+            loginTab.classList.add('text-gray-500', 'dark:text-gray-400', 'border-transparent');
+            signupForm.classList.remove('hidden');
+            loginForm.classList.add('hidden');
+        };
+
+        // Toggle password visibility
+        document.querySelectorAll('.toggle-password').forEach(btn => {
+            btn.onclick = () => {
+                const input = btn.parentElement.querySelector('input');
+                const icon = btn.querySelector('i');
+                input.type = input.type === 'password' ? 'text' : 'password';
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            };
+        });
+
+        // ==================== SIGNUP ====================
+        signupForm.onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('signupName').value.trim();
+            const rollNo = document.getElementById('signupRollNo').value.trim();
+            const studentClass = document.getElementById('signupClass').value;
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            
+            const spinner = document.getElementById('signupSpinner');
+            const errorDiv = document.getElementById('signupError');
+            const errorText = document.getElementById('signupErrorText');
+            
+            spinner.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            
+            try {
+                // Create user
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const uid = userCredential.user.uid;
+                
+                // Save user data
+                await set(ref(db, `users/${uid}`), {
+                    name,
+                    rollNo,
+                    class: studentClass,
+                    email,
+                    role: 'user',
+                    blocked: false
+                });
+                
+                showToast('Account created successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Signup error:', error);
+                errorDiv.classList.remove('hidden');
+                
+                let msg = 'Signup failed. Please try again.';
+                if (error.code === 'auth/email-already-in-use') {
+                    msg = 'Email already registered. Please login.';
+                } else if (error.code === 'auth/weak-password') {
+                    msg = 'Password should be at least 6 characters.';
+                } else if (error.code === 'auth/invalid-email') {
+                    msg = 'Invalid email address.';
+                }
+                errorText.textContent = msg;
+            } finally {
+                spinner.classList.add('hidden');
+            }
+        };
+
+        // ==================== LOGIN ====================
+        loginForm.onsubmit = async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            const spinner = document.getElementById('loginSpinner');
+            const errorDiv = document.getElementById('loginError');
+            const errorText = document.getElementById('loginErrorText');
+            
+            spinner.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast('Login successful!', 'success');
+            } catch (error) {
+                console.error('Login error:', error);
+                errorDiv.classList.remove('hidden');
+                
+                let msg = 'Login failed. Please try again.';
+                if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+                    msg = 'Invalid email or password.';
+                } else if (error.code === 'auth/user-not-found') {
+                    msg = 'No account found. Please sign up.';
+                } else if (error.code === 'auth/too-many-requests') {
+                    msg = 'Too many attempts. Try later.';
+                }
+                errorText.textContent = msg;
+            } finally {
+                spinner.classList.add('hidden');
+            }
+        };
+
+        // ==================== LOGOUT ====================
+        document.getElementById('logoutBtn').onclick = async () => {
+            try {
+                await signOut(auth);
+                showToast('Logged out successfully', 'info');
+            } catch (error) {
+                showToast('Error logging out', 'error');
+            }
+        };
+
+        document.getElementById('blockedLogoutBtn').onclick = async () => {
+            await signOut(auth);
+        };
+
+        // ==================== AUTH STATE OBSERVER ====================
+        onAuthStateChanged(auth, async (user) => {
+            // Always hide loading screen once auth state is determined
+            loadingSection.classList.add('hidden');
+            
+            if (user) {
+                currentUser = user;
+                
+                try {
+                    // Get user data
+                    const userSnap = await get(ref(db, `users/${user.uid}`));
+                    userData = userSnap.val();
+                    
+                    if (!userData) {
+                        showToast('User data not found', 'error');
+                        await signOut(auth);
+                        return;
+                    }
+                    
+                    // Check role
+                    if (userData.role !== 'user') {
+                        showToast('Access denied. Students only.', 'error');
+                        await signOut(auth);
+                        return;
+                    }
+                    
+                    // Check if blocked
+                    if (userData.blocked) {
+                        authSection.classList.add('hidden');
+                        dashboardSection.classList.add('hidden');
+                        blockedSection.classList.remove('hidden');
+                        return;
+                    }
+                    
+                    // Show dashboard
+                    authSection.classList.add('hidden');
+                    blockedSection.classList.add('hidden');
+                    dashboardSection.classList.remove('hidden');
+                    
+                    // Update UI with user info
+                    updateUserInfo();
+                    
+                    // Initialize realtime listeners
+                    initRealtimeListeners();
+                    
+                    // Check today's attendance
+                    checkTodayAttendance();
+                    
+                    switchSection('home');
+                    
+                } catch (error) {
+                    console.error('Auth check error:', error);
+                    showToast('Error loading user data', 'error');
+                }
+                
+            } else {
+                currentUser = null;
+                userData = null;
+                authSection.classList.remove('hidden');
+                dashboardSection.classList.add('hidden');
+                blockedSection.classList.add('hidden');
+                
+                // Reset forms
+                loginForm.reset();
+                signupForm.reset();
+            }
+        });
+
+        // ==================== UPDATE USER INFO ====================
+        function updateUserInfo() {
+            if (!userData) return;
+            
+            document.getElementById('userName').textContent = userData.name || 'Student';
+            document.getElementById('userRollNo').textContent = userData.rollNo || '-';
+            document.getElementById('userInitial').textContent = (userData.name || 'S').charAt(0).toUpperCase();
+            
+            document.getElementById('settingsName').textContent = userData.name || '-';
+            document.getElementById('settingsRollClass').textContent = `Roll: ${userData.rollNo || '-'} | Class: ${userData.class || '-'}`;
+            document.getElementById('settingsEmail').textContent = userData.email || '-';
+            
+            // Set today's date badge
+            document.getElementById('todayDateBadge').textContent = formatDate(getTodayDate());
+        }
+
+        // ==================== REALTIME LISTENERS ====================
+        function initRealtimeListeners() {
+            if (!currentUser) return;
+            
+            // Listen for user data changes (blocked status)
+            onValue(ref(db, `users/${currentUser.uid}`), (snapshot) => {
+                userData = snapshot.val();
+                if (userData?.blocked) {
+                    authSection.classList.add('hidden');
+                    dashboardSection.classList.add('hidden');
+                    blockedSection.classList.remove('hidden');
+                }
+                updateUserInfo();
+            });
+            
+            // Listen for banners
+            onValue(ref(db, 'banners'), (snapshot) => {
+                bannersData = snapshot.val() || {};
+                renderBanners();
+            });
+            
+            // Listen for polls
+            onValue(ref(db, 'polls'), (snapshot) => {
+                pollsData = snapshot.val() || {};
+                document.getElementById('activePollsCount').textContent = Object.keys(pollsData).length;
+                renderPolls();
+            });
+            
+            // Listen for my submissions
+            onValue(ref(db, 'pollSubmissions'), (snapshot) => {
+                pollSubmissionsData = snapshot.val() || {};
+                renderPolls();
+                renderResults();
+            });
+            
+            // Listen for my results
+            onValue(ref(db, 'pollResults'), (snapshot) => {
+                pollResultsData = snapshot.val() || {};
+                renderResults();
+            });
+            
+            // Listen for today's attendance — compare date to allow midnight reset
+            onValue(ref(db, `todayAttendance/${currentUser.uid}`), (snapshot) => {
+                const data = snapshot.val();
+                if (data && data.date === getTodayDate()) {
+                    todayAttendance = data;
+                } else {
+                    todayAttendance = null;
+                }
+                updateAttendanceUI();
+            });
+            
+            // Listen for attendance history
+            onValue(ref(db, 'attendance'), (snapshot) => {
+                const allAttendance = snapshot.val() || {};
+                attendanceData = {};
+                
+                // Extract current user's attendance
+                Object.entries(allAttendance).forEach(([date, records]) => {
+                    if (records[currentUser.uid]) {
+                        attendanceData[date] = records[currentUser.uid];
+                    }
+                });
+                
+                document.getElementById('totalAttendanceDays').textContent = `${Object.keys(attendanceData).length} days`;
+                populateMonthFilter();
+                renderHistory();
+            });
+        }
+
+        // ==================== CHECK TODAY'S ATTENDANCE ====================
+        async function checkTodayAttendance() {
+            if (!currentUser) return;
+            
+            try {
+                const snap = await get(ref(db, `todayAttendance/${currentUser.uid}`));
+                const data = snap.val();
+                // Only treat as marked if the stored date matches today
+                if (data && data.date === getTodayDate()) {
+                    todayAttendance = data;
+                } else {
+                    todayAttendance = null;
+                }
+                updateAttendanceUI();
+            } catch (error) {
+                console.error('Error checking attendance:', error);
+            }
+        }
+
+        // ==================== UPDATE ATTENDANCE UI ====================
+        function updateAttendanceUI() {
+            const statusDiv = document.getElementById('attendanceStatus');
+            const buttonsDiv = document.getElementById('attendanceButtons');
+            const markedMsg = document.getElementById('attendanceMarkedMsg');
+            
+            if (todayAttendance) {
+                const isPresent = todayAttendance.present;
+                
+                statusDiv.innerHTML = `
+                    <div class="w-20 h-20 ${isPresent ? 'bg-green-100 dark:bg-green-900/30' : 'bg-red-100 dark:bg-red-900/30'} rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas ${isPresent ? 'fa-check' : 'fa-times'} text-4xl ${isPresent ? 'text-green-500' : 'text-red-500'}"></i>
+                    </div>
+                    <p class="font-bold text-lg ${isPresent ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}">
+                        ${isPresent ? 'Present' : 'Absent'}
+                    </p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                        Marked at ${formatTime(todayAttendance.timestamp)}
+                    </p>
+                `;
+                
+                buttonsDiv.classList.add('hidden');
+                markedMsg.classList.remove('hidden');
+            } else {
+                statusDiv.innerHTML = `
+                    <div class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-question text-2xl text-gray-400"></i>
+                    </div>
+                    <p class="text-gray-500 dark:text-gray-400">Not marked yet</p>
+                `;
+                
+                buttonsDiv.classList.remove('hidden');
+                markedMsg.classList.add('hidden');
+            }
+        }
+
+        // ==================== MARK ATTENDANCE ====================
+        async function markAttendance(present) {
+            if (!currentUser) return;
+            
+            const today = getTodayDate();
+            const timestamp = Date.now();
+            
+            // Include date field so we can check at midnight reset
+            const todayData = { present, timestamp, date: today };
+            const historyData = { present, timestamp };
+            
+            try {
+                // Update todayAttendance with date field
+                await set(ref(db, `todayAttendance/${currentUser.uid}`), todayData);
+                
+                // Update attendance/{date}/{uid}
+                await set(ref(db, `attendance/${today}/${currentUser.uid}`), historyData);
+                
+                showSuccessModal(
+                    present ? 'Marked Present!' : 'Marked Absent',
+                    present ? 'Your attendance has been recorded as present.' : 'Your attendance has been recorded as absent.'
+                );
+                
+            } catch (error) {
+                console.error('Mark attendance error:', error);
+                showToast('Error marking attendance', 'error');
+            }
+        }
+
+        document.getElementById('markPresentBtn').onclick = () => {
+            const confirmModal = document.getElementById('confirmModal');
+            document.getElementById('confirmIcon').innerHTML = '<i class="fas fa-check text-3xl text-green-500"></i>';
+            document.getElementById('confirmIcon').className = 'w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4';
+            document.getElementById('confirmTitle').textContent = 'Mark Present?';
+            document.getElementById('confirmMsg').textContent = 'Are you sure you want to mark yourself as present today?';
+            document.getElementById('confirmBtn').className = 'flex-1 bg-green-500 text-white py-3 rounded-xl font-medium hover:bg-green-600 transition-all';
+            document.getElementById('confirmBtn').onclick = () => {
+                closeModal('confirmModal');
+                markAttendance(true);
+            };
+            confirmModal.classList.remove('hidden');
+        };
+
+        document.getElementById('markAbsentBtn').onclick = () => {
+            const confirmModal = document.getElementById('confirmModal');
+            document.getElementById('confirmIcon').innerHTML = '<i class="fas fa-times text-3xl text-red-500"></i>';
+            document.getElementById('confirmIcon').className = 'w-16 h-16 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center mx-auto mb-4';
+            document.getElementById('confirmTitle').textContent = 'Mark Absent?';
+            document.getElementById('confirmMsg').textContent = 'Are you sure you want to mark yourself as absent today?';
+            document.getElementById('confirmBtn').className = 'flex-1 bg-red-500 text-white py-3 rounded-xl font-medium hover:bg-red-600 transition-all';
+            document.getElementById('confirmBtn').onclick = () => {
+                closeModal('confirmModal');
+                markAttendance(false);
+            };
+            confirmModal.classList.remove('hidden');
+        };
+
+        // ==================== RENDER BANNERS ====================
+        function renderBanners() {
+            const container = document.getElementById('bannersContainer');
+            const banners = Object.entries(bannersData);
+            
+            if (banners.length === 0) {
+                container.innerHTML = `
+                    <div class="flex-shrink-0 w-full bg-gradient-to-r from-purple-500 to-pink-600 rounded-2xl p-6 text-white text-center">
+                        <i class="fas fa-bullhorn text-3xl mb-2"></i>
+                        <p class="font-medium">No announcements yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort by createdAt descending
+            banners.sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+            
+            container.innerHTML = banners.map(([id, banner]) => `
+                <div class="flex-shrink-0 w-72 sm:w-80 bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden card-hover">
+                    <img src="${banner.imageUrl}" alt="${banner.title || 'Banner'}" 
+                        class="w-full h-32 object-cover"
+                        onerror="this.src='https://via.placeholder.com/320x128/8b5cf6/ffffff?text=Banner'">
+                    <div class="p-4">
+                        <h4 class="font-bold text-gray-800 dark:text-white truncate">${banner.title || 'Announcement'}</h4>
+                        ${banner.description ? `<p class="text-sm text-gray-500 dark:text-gray-400 line-clamp-2 mt-1">${banner.description}</p>` : ''}
+                        ${banner.link ? `
+                            <a href="${banner.link}" target="_blank" class="inline-flex items-center text-sm text-blue-500 hover:text-blue-600 mt-2">
+                                <i class="fas fa-external-link-alt mr-1"></i>Learn More
+                            </a>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== RENDER POLLS ====================
+        function renderPolls() {
+            const container = document.getElementById('pollsContainer');
+            const polls = Object.entries(pollsData);
+            
+            if (polls.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 text-center">
+                        <i class="fas fa-poll text-4xl text-gray-300 dark:text-gray-600 mb-3"></i>
+                        <p class="text-gray-500 dark:text-gray-400">No tests available right now</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort by createdAt descending
+            polls.sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+            
+            container.innerHTML = polls.map(([pollId, poll]) => {
+                const mySubmission = pollSubmissionsData[pollId]?.[currentUser?.uid];
+                const isSubmitted = !!mySubmission;
+                
+                return `
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden">
+                        ${poll.imageUrl ? `
+                            <img src="${poll.imageUrl}" alt="Poll image" 
+                                class="w-full h-48 object-cover"
+                                onerror="this.style.display='none'">
+                        ` : ''}
+                        <div class="p-6">
+                            <p class="text-xs text-gray-400 mb-2">${new Date(poll.createdAt).toLocaleDateString()}</p>
+                            <h4 class="font-bold text-gray-800 dark:text-white text-lg mb-4">${poll.question}</h4>
+                            
+                            ${isSubmitted ? `
+                                <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4 text-center">
+                                    <i class="fas fa-check-circle text-green-500 text-2xl mb-2"></i>
+                                    <p class="font-medium text-green-700 dark:text-green-400">Already Submitted</p>
+                                    <p class="text-sm text-green-600 dark:text-green-500 mt-1">Your answer: Option ${mySubmission.selectedOption}</p>
+                                </div>
+                            ` : `
+                                <form onsubmit="submitPoll(event, '${pollId}')" class="space-y-3">
+                                    <div class="radio-option">
+                                        <input type="radio" name="poll_${pollId}" id="poll_${pollId}_A" value="A" required class="hidden peer">
+                                        <label for="poll_${pollId}_A" class="flex items-center p-4 border-2 border-gray-200 dark:border-gray-600 rounded-xl cursor-pointer hover:border-green-300 transition-all">
+                                            <span class="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg flex items-center justify-center font-bold mr-3">A</span>
+                                            <span class="text-gray-700 dark:text-gray-300">${poll.optionA}</span>
+                                        </label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" name="poll_${pollId}" id="poll_${pollId}_B" value="B" class="hidden peer">
+                                        <label for="poll_${pollId}_B" class="flex items-center p-4 border-2 border-gray-200 dark:border-gray-600 rounded-xl cursor-pointer hover:border-green-300 transition-all">
+                                            <span class="w-8 h-8 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-lg flex items-center justify-center font-bold mr-3">B</span>
+                                            <span class="text-gray-700 dark:text-gray-300">${poll.optionB}</span>
+                                        </label>
+                                    </div>
+                                    <div class="radio-option">
+                                        <input type="radio" name="poll_${pollId}" id="poll_${pollId}_C" value="C" class="hidden peer">
+                                        <label for="poll_${pollId}_C" class="flex items-center p-4 border-2 border-gray-200 dark:border-gray-600 rounded-xl cursor-pointer hover:border-green-300 transition-all">
+                                            <span class="w-8 h-8 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 rounded-lg flex items-center justify-center font-bold mr-3">C</span>
+                                            <span class="text-gray-700 dark:text-gray-300">${poll.optionC}</span>
+                                        </label>
+                                    </div>
+                                    
+                                    <div class="pt-2">
+                                        <input type="text" name="customMsg_${pollId}" maxlength="1" 
+                                            class="w-full px-4 py-2 rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-green-500 outline-none text-center text-lg"
+                                            placeholder="Optional: Enter 1 character (e.g. !)">
+                                    </div>
+                                    
+                                    <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-xl font-semibold hover:from-green-600 hover:to-emerald-700 transition-all flex items-center justify-center shadow-lg">
+                                        <i class="fas fa-paper-plane mr-2"></i>Submit Answer
+                                    </button>
+                                </form>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Submit poll answer
+        window.submitPoll = async (e, pollId) => {
+            e.preventDefault();
+            
+            if (!currentUser) return;
+            
+            // Check if already submitted
+            const existingSnap = await get(ref(db, `pollSubmissions/${pollId}/${currentUser.uid}`));
+            if (existingSnap.exists()) {
+                showToast('You have already submitted this poll', 'warning');
+                renderPolls();
+                return;
+            }
+            
+            const form = e.target;
+            const selectedOption = form.querySelector(`input[name="poll_${pollId}"]:checked`)?.value;
+            const customMsg = form.querySelector(`input[name="customMsg_${pollId}"]`)?.value?.substring(0, 1) || '';
+            
+            if (!selectedOption) {
+                showToast('Please select an option', 'warning');
+                return;
+            }
+            
+            try {
+                await set(ref(db, `pollSubmissions/${pollId}/${currentUser.uid}`), {
+                    selectedOption,
+                    customMsg,
+                    submittedAt: Date.now()
+                });
+                
+                showToast('Answer submitted successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Submit poll error:', error);
+                showToast('Error submitting answer', 'error');
+            }
+        };
+
+        // ==================== RENDER RESULTS ====================
+        function renderResults() {
+            const container = document.getElementById('resultsContainer');
+            
+            if (!currentUser) {
+                container.innerHTML = '<p class="text-center text-gray-500 py-8">Please login to view results</p>';
+                return;
+            }
+            
+            // Get all my submissions
+            const myResults = [];
+            Object.entries(pollsData).forEach(([pollId, poll]) => {
+                const mySubmission = pollSubmissionsData[pollId]?.[currentUser.uid];
+                if (mySubmission) {
+                    const result = pollResultsData[pollId]?.[currentUser.uid];
+                    myResults.push({
+                        pollId,
+                        poll,
+                        submission: mySubmission,
+                        result
+                    });
+                }
+            });
+            
+            if (myResults.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 text-center">
+                        <i class="fas fa-chart-bar text-4xl text-gray-300 dark:text-gray-600 mb-3"></i>
+                        <p class="text-gray-500 dark:text-gray-400">No results yet</p>
+                        <p class="text-sm text-gray-400 dark:text-gray-500 mt-1">Submit some tests first</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort by submission time descending
+            myResults.sort((a, b) => (b.submission.submittedAt || 0) - (a.submission.submittedAt || 0));
+            
+            container.innerHTML = myResults.map(({ poll, submission, result }) => `
+                <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden">
+                    <div class="p-6">
+                        <h4 class="font-bold text-gray-800 dark:text-white mb-3">${poll.question}</h4>
+                        
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center">
+                                <span class="text-sm text-gray-500 dark:text-gray-400 mr-2">Your answer:</span>
+                                <span class="px-3 py-1 ${
+                                    submission.selectedOption === 'A' ? 'bg-blue-100 text-blue-600' :
+                                    submission.selectedOption === 'B' ? 'bg-green-100 text-green-600' :
+                                    'bg-orange-100 text-orange-600'
+                                } dark:bg-opacity-30 rounded-full text-sm font-bold">
+                                    Option ${submission.selectedOption}
+                                </span>
+                            </div>
+                            ${submission.customMsg ? `<span class="text-lg">${submission.customMsg}</span>` : ''}
+                        </div>
+                        
+                        ${result ? `
+                            <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-10 h-10 ${result.correct ? 'bg-green-100 dark:bg-green-900/30' : 'bg-red-100 dark:bg-red-900/30'} rounded-full flex items-center justify-center mr-3">
+                                        <i class="fas ${result.correct ? 'fa-check' : 'fa-times'} ${result.correct ? 'text-green-500' : 'text-red-500'} text-xl"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold ${result.correct ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}">
+                                            ${result.correct ? 'Correct!' : 'Incorrect'}
+                                        </p>
+                                        ${result.adminMsg ? `<p class="text-sm text-gray-600 dark:text-gray-400">${result.adminMsg}</p>` : ''}
+                                    </div>
+                                </div>
+                                ${result.resultImageUrl ? `
+                                    <img src="${result.resultImageUrl}" alt="Result" class="w-full rounded-xl mt-3 max-h-48 object-cover">
+                                ` : ''}
+                            </div>
+                        ` : `
+                            <div class="border-t border-gray-200 dark:border-gray-700 pt-4">
+                                <div class="flex items-center text-yellow-600 dark:text-yellow-400">
+                                    <i class="fas fa-clock mr-2"></i>
+                                    <span class="text-sm font-medium">Pending Review</span>
+                                </div>
+                            </div>
+                        `}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== POPULATE MONTH FILTER ====================
+        function populateMonthFilter() {
+            const monthSelect = document.getElementById('filterMonth');
+            if (!monthSelect) return;
+            
+            const currentVal = monthSelect.value;
+            const months = new Set();
+            
+            Object.keys(attendanceData).forEach(date => {
+                months.add(date.substring(0, 7)); // YYYY-MM
+            });
+            
+            const sortedMonths = Array.from(months).sort().reverse();
+            
+            monthSelect.innerHTML = '<option value="all">All Months</option>' + 
+                sortedMonths.map(m => {
+                    const [year, month] = m.split('-');
+                    const monthName = new Date(parseInt(year), parseInt(month) - 1).toLocaleString('en-US', { month: 'long', year: 'numeric' });
+                    return `<option value="${m}">${monthName}</option>`;
+                }).join('');
+            
+            // Restore previous selection if still valid
+            if (currentVal && monthSelect.querySelector(`option[value="${currentVal}"]`)) {
+                monthSelect.value = currentVal;
+            }
+        }
+
+        // ==================== HISTORY FILTER FUNCTIONS ====================
+        function applyHistoryFilters() {
+            renderHistory();
+        }
+        window.applyHistoryFilters = applyHistoryFilters;
+
+        function resetHistoryFilters() {
+            document.getElementById('filterStatus').value = 'all';
+            document.getElementById('filterPeriod').value = 'all';
+            document.getElementById('filterMonth').value = 'all';
+            document.getElementById('filterSort').value = 'newest';
+            document.getElementById('filterDate').value = '';
+            renderHistory();
+        }
+        window.resetHistoryFilters = resetHistoryFilters;
+
+        // ==================== RENDER HISTORY ====================
+        function renderHistory() {
+            const container = document.getElementById('historyContainer');
+            let entries = Object.entries(attendanceData);
+            
+            if (entries.length === 0) {
+                document.getElementById('statTotal').textContent = '0';
+                document.getElementById('statPresent').textContent = '0';
+                document.getElementById('statAbsent').textContent = '0';
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 text-center">
+                        <i class="fas fa-calendar-alt text-4xl text-gray-300 dark:text-gray-600 mb-3"></i>
+                        <p class="text-gray-500 dark:text-gray-400">No attendance history</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // ---- Apply Filters ----
+            const statusFilter = document.getElementById('filterStatus')?.value || 'all';
+            const periodFilter = document.getElementById('filterPeriod')?.value || 'all';
+            const monthFilter = document.getElementById('filterMonth')?.value || 'all';
+            const sortFilter = document.getElementById('filterSort')?.value || 'newest';
+            const dateFilter = document.getElementById('filterDate')?.value || '';
+            
+            // Specific date search overrides other date filters
+            if (dateFilter) {
+                entries = entries.filter(([date]) => date === dateFilter);
+            } else {
+                // Period filter
+                if (periodFilter !== 'all') {
+                    const now = new Date();
+                    const todayStr = getTodayDate();
+                    
+                    if (periodFilter === 'today') {
+                        entries = entries.filter(([date]) => date === todayStr);
+                    } else if (periodFilter === 'week') {
+                        const startOfWeek = new Date(now);
+                        startOfWeek.setDate(startOfWeek.getDate() - startOfWeek.getDay());
+                        const weekStart = startOfWeek.toISOString().split('T')[0];
+                        entries = entries.filter(([date]) => date >= weekStart);
+                    } else if (periodFilter === 'month') {
+                        const monthStart = todayStr.substring(0, 7);
+                        entries = entries.filter(([date]) => date.substring(0, 7) === monthStart);
+                    } else if (periodFilter === 'last7') {
+                        const d = new Date(now);
+                        d.setDate(d.getDate() - 7);
+                        const startDate = d.toISOString().split('T')[0];
+                        entries = entries.filter(([date]) => date >= startDate);
+                    } else if (periodFilter === 'last30') {
+                        const d = new Date(now);
+                        d.setDate(d.getDate() - 30);
+                        const startDate = d.toISOString().split('T')[0];
+                        entries = entries.filter(([date]) => date >= startDate);
+                    }
+                }
+                
+                // Month filter
+                if (monthFilter !== 'all') {
+                    entries = entries.filter(([date]) => date.substring(0, 7) === monthFilter);
+                }
+            }
+            
+            // Status filter
+            if (statusFilter === 'present') {
+                entries = entries.filter(([, record]) => record.present === true);
+            } else if (statusFilter === 'absent') {
+                entries = entries.filter(([, record]) => record.present === false);
+            }
+            
+            // Sort
+            if (sortFilter === 'newest') {
+                entries.sort((a, b) => b[0].localeCompare(a[0]));
+            } else {
+                entries.sort((a, b) => a[0].localeCompare(b[0]));
+            }
+            
+            // Update stats for filtered results
+            const presentCount = entries.filter(([, r]) => r.present).length;
+            const absentCount = entries.filter(([, r]) => !r.present).length;
+            document.getElementById('statTotal').textContent = entries.length;
+            document.getElementById('statPresent').textContent = presentCount;
+            document.getElementById('statAbsent').textContent = absentCount;
+            
+            // Render
+            if (entries.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 text-center">
+                        <i class="fas fa-search text-4xl text-gray-300 dark:text-gray-600 mb-3"></i>
+                        <p class="text-gray-500 dark:text-gray-400">No records match your filters</p>
+                        <button onclick="resetHistoryFilters()" class="mt-3 text-sm text-blue-500 hover:text-blue-600 font-medium">
+                            <i class="fas fa-redo mr-1"></i>Reset Filters
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = entries.map(([date, record]) => `
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 ${record.present ? 'bg-green-100 dark:bg-green-900/30' : 'bg-red-100 dark:bg-red-900/30'} rounded-xl flex items-center justify-center mr-4">
+                            <i class="fas ${record.present ? 'fa-check' : 'fa-times'} ${record.present ? 'text-green-500' : 'text-red-500'} text-xl"></i>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800 dark:text-white">${formatDate(date)}</p>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">${formatTime(record.timestamp)}</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 ${record.present ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' : 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400'} rounded-full text-sm font-medium">
+                        ${record.present ? 'Present' : 'Absent'}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // ==================== INITIALIZE ====================
+        console.log('Jibran Student Panel initialized!');
+        
+    </script>
+</body>
+</html>
